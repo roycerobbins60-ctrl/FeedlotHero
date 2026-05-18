@@ -1,0 +1,174 @@
+{
+  "projectStructure": {
+    "formatVersion": "0.3.3",
+    "isPublishedAsRoot": "true",
+    "variants": [
+      {
+        "name": "androidApiElements",
+        "sourceSet": [
+          "commonMain"
+        ]
+      },
+      {
+        "name": "androidRuntimeElements",
+        "sourceSet": [
+          "commonMain"
+        ]
+      },
+      {
+        "name": "iosArm64ApiElements",
+        "sourceSet": [
+          "iosMain",
+          "appleMain",
+          "nativeMain",
+          "commonMain"
+        ]
+      },
+      {
+        "name": "iosSimulatorArm64ApiElements",
+        "sourceSet": [
+          "iosMain",
+          "appleMain",
+          "nativeMain",
+          "commonMain"
+        ]
+      },
+      {
+        "name": "iosX64ApiElements",
+        "sourceSet": [
+          "iosMain",
+          "appleMain",
+          "nativeMain",
+          "commonMain"
+        ]
+      },
+      {
+        "name": "jsApiElements",
+        "sourceSet": [
+          "commonMain"
+        ]
+      },
+      {
+        "name": "jsRuntimeElements",
+        "sourceSet": [
+          "commonMain"
+        ]
+      }
+    ],
+    "sourceSets": [
+      {
+        "name": "appleMain",
+        "dependsOn": [
+          "nativeMain"
+        ],
+        "moduleDependency": [
+          "app.cash.sqldelight:runtime",
+          "org.jetbrains.compose.runtime:runtime",
+          "org.jetbrains.compose.foundation:foundation",
+          "org.jetbrains.compose.material3:material3",
+          "org.jetbrains.compose.ui:ui",
+          "org.jetbrains.kotlinx:kotlinx-datetime",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json",
+          "app.cash.sqldelight:coroutines-extensions",
+          "io.insert-koin:koin-core",
+          "io.insert-koin:koin-compose",
+          "cafe.adriel.voyager:voyager-navigator",
+          "cafe.adriel.voyager:voyager-tab-navigator",
+          "cafe.adriel.voyager:voyager-transitions",
+          "cafe.adriel.voyager:voyager-koin",
+          "org.jetbrains.compose.material:material-icons-extended",
+          "io.github.jan-tennert.supabase:postgrest-kt",
+          "io.github.jan-tennert.supabase:realtime-kt",
+          "io.github.jan-tennert.supabase:auth-kt"
+        ],
+        "sourceSetCInteropMetadataDirectory": "appleMain-cinterop",
+        "binaryLayout": "klib",
+        "hostSpecific": "true"
+      },
+      {
+        "name": "commonMain",
+        "dependsOn": [],
+        "moduleDependency": [
+          "app.cash.sqldelight:runtime",
+          "org.jetbrains.kotlin:kotlin-stdlib",
+          "org.jetbrains.compose.runtime:runtime",
+          "org.jetbrains.compose.foundation:foundation",
+          "org.jetbrains.compose.material3:material3",
+          "org.jetbrains.compose.ui:ui",
+          "org.jetbrains.kotlinx:kotlinx-datetime",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json",
+          "app.cash.sqldelight:coroutines-extensions",
+          "io.insert-koin:koin-core",
+          "io.insert-koin:koin-compose",
+          "cafe.adriel.voyager:voyager-navigator",
+          "cafe.adriel.voyager:voyager-tab-navigator",
+          "cafe.adriel.voyager:voyager-transitions",
+          "cafe.adriel.voyager:voyager-koin",
+          "org.jetbrains.compose.material:material-icons-extended",
+          "io.github.jan-tennert.supabase:postgrest-kt",
+          "io.github.jan-tennert.supabase:realtime-kt",
+          "io.github.jan-tennert.supabase:auth-kt"
+        ],
+        "binaryLayout": "klib"
+      },
+      {
+        "name": "iosMain",
+        "dependsOn": [
+          "appleMain"
+        ],
+        "moduleDependency": [
+          "app.cash.sqldelight:runtime",
+          "org.jetbrains.compose.runtime:runtime",
+          "org.jetbrains.compose.foundation:foundation",
+          "org.jetbrains.compose.material3:material3",
+          "org.jetbrains.compose.ui:ui",
+          "org.jetbrains.kotlinx:kotlinx-datetime",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json",
+          "app.cash.sqldelight:coroutines-extensions",
+          "io.insert-koin:koin-core",
+          "io.insert-koin:koin-compose",
+          "cafe.adriel.voyager:voyager-navigator",
+          "cafe.adriel.voyager:voyager-tab-navigator",
+          "cafe.adriel.voyager:voyager-transitions",
+          "cafe.adriel.voyager:voyager-koin",
+          "org.jetbrains.compose.material:material-icons-extended",
+          "io.github.jan-tennert.supabase:postgrest-kt",
+          "io.github.jan-tennert.supabase:realtime-kt",
+          "io.github.jan-tennert.supabase:auth-kt"
+        ],
+        "sourceSetCInteropMetadataDirectory": "iosMain-cinterop",
+        "binaryLayout": "klib",
+        "hostSpecific": "true"
+      },
+      {
+        "name": "nativeMain",
+        "dependsOn": [
+          "commonMain"
+        ],
+        "moduleDependency": [
+          "app.cash.sqldelight:runtime",
+          "org.jetbrains.compose.runtime:runtime",
+          "org.jetbrains.compose.foundation:foundation",
+          "org.jetbrains.compose.material3:material3",
+          "org.jetbrains.compose.ui:ui",
+          "org.jetbrains.kotlinx:kotlinx-datetime",
+          "org.jetbrains.kotlinx:kotlinx-serialization-json",
+          "app.cash.sqldelight:coroutines-extensions",
+          "io.insert-koin:koin-core",
+          "io.insert-koin:koin-compose",
+          "cafe.adriel.voyager:voyager-navigator",
+          "cafe.adriel.voyager:voyager-tab-navigator",
+          "cafe.adriel.voyager:voyager-transitions",
+          "cafe.adriel.voyager:voyager-koin",
+          "org.jetbrains.compose.material:material-icons-extended",
+          "io.github.jan-tennert.supabase:postgrest-kt",
+          "io.github.jan-tennert.supabase:realtime-kt",
+          "io.github.jan-tennert.supabase:auth-kt"
+        ],
+        "sourceSetCInteropMetadataDirectory": "nativeMain-cinterop",
+        "binaryLayout": "klib",
+        "hostSpecific": "true"
+      }
+    ]
+  }
+}

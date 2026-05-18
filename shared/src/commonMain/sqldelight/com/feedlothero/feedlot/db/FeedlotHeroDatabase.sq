@@ -1,0 +1,244 @@
+import com.feedlothero.feedlot.domain.RationIngredient;
+import kotlin.collections.List;
+import kotlin.Boolean;
+import kotlin.Long;
+
+CREATE TABLE customer (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    contactInfo TEXT NOT NULL,
+    yardageRate REAL NOT NULL,
+    notes TEXT NOT NULL
+);
+
+CREATE TABLE lot (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    customerId INTEGER AS Long NOT NULL,
+    lotNumber TEXT NOT NULL,
+    penId INTEGER AS Long,
+    arrivalDate TEXT NOT NULL,
+    headCount INTEGER NOT NULL,
+    estimatedStartWeightLbs REAL NOT NULL,
+    notes TEXT NOT NULL,
+    FOREIGN KEY(customerId) REFERENCES customer(id) ON DELETE CASCADE
+);
+
+CREATE TABLE pen (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    penNumber TEXT NOT NULL,
+    currentRationId INTEGER AS Long,
+    FOREIGN KEY(currentRationId) REFERENCES ration(id) ON DELETE SET NULL
+);
+
+CREATE TABLE ingredient (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    costPerCwt REAL NOT NULL,
+    negMcalPerCwt REAL NOT NULL,
+    crudeProteinPct REAL NOT NULL,
+    ndfPct REAL NOT NULL,
+    dmPct REAL NOT NULL,
+    fatPct REAL NOT NULL,
+    calciumPct REAL NOT NULL,
+    phosphorusPct REAL NOT NULL,
+    active INTEGER AS Boolean NOT NULL DEFAULT 1
+);
+
+CREATE TABLE ration (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    targetNEG REAL NOT NULL,
+    targetMinCP REAL NOT NULL,
+    ingredients TEXT AS List<RationIngredient> NOT NULL,
+    mixOrder TEXT AS List<Long> NOT NULL
+);
+
+CREATE TABLE daily_feed_plan (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    feedDate TEXT NOT NULL,
+    penId INTEGER AS Long NOT NULL,
+    rationId INTEGER AS Long NOT NULL,
+    plannedAsFedLbs REAL NOT NULL,
+    FOREIGN KEY(penId) REFERENCES pen(id) ON DELETE CASCADE,
+    FOREIGN KEY(rationId) REFERENCES ration(id) ON DELETE CASCADE
+);
+
+CREATE TABLE load_mix (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    mixDate TEXT NOT NULL,
+    assignedFeedDate TEXT NOT NULL,
+    rationId INTEGER AS Long NOT NULL,
+    penIds TEXT AS List<Long> NOT NULL,
+    totalTargetLbs REAL NOT NULL,
+    totalActualLbs REAL NOT NULL,
+    remainingLbs REAL NOT NULL DEFAULT 0.0,
+    status TEXT NOT NULL, -- Enum name
+    FOREIGN KEY(rationId) REFERENCES ration(id) ON DELETE CASCADE
+);
+
+CREATE TABLE load_mix_ingredient (
+    loadMixId INTEGER AS Long NOT NULL,
+    ingredientId INTEGER AS Long NOT NULL,
+    targetLbs REAL NOT NULL,
+    actualLbs REAL NOT NULL,
+    PRIMARY KEY(loadMixId, ingredientId),
+    FOREIGN KEY(loadMixId) REFERENCES load_mix(id) ON DELETE CASCADE,
+    FOREIGN KEY(ingredientId) REFERENCES ingredient(id) ON DELETE CASCADE
+);
+
+CREATE TABLE pen_feeding_record (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    feedDate TEXT NOT NULL,
+    penId INTEGER AS Long NOT NULL,
+    loadMixId INTEGER AS Long,
+    lbsFed REAL NOT NULL,
+    rationId INTEGER AS Long NOT NULL,
+    FOREIGN KEY(penId) REFERENCES pen(id) ON DELETE CASCADE,
+    FOREIGN KEY(loadMixId) REFERENCES load_mix(id) ON DELETE SET NULL,
+    FOREIGN KEY(rationId) REFERENCES ration(id) ON DELETE CASCADE
+);
+
+CREATE TABLE vet_supply (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    unit TEXT NOT NULL,
+    costPerUnit REAL NOT NULL,
+    currentInventory REAL NOT NULL,
+    active INTEGER AS Boolean NOT NULL DEFAULT 1
+);
+
+CREATE TABLE treatment (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    lotId INTEGER AS Long NOT NULL,
+    supplyId INTEGER AS Long NOT NULL,
+    dosePerHead REAL NOT NULL,
+    totalUnits REAL NOT NULL,
+    notes TEXT NOT NULL,
+    FOREIGN KEY(lotId) REFERENCES lot(id) ON DELETE CASCADE,
+    FOREIGN KEY(supplyId) REFERENCES vet_supply(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE sync_queue (
+    id INTEGER AS Long PRIMARY KEY AUTOINCREMENT,
+    operation TEXT NOT NULL, -- INSERT, UPDATE, DELETE
+    entityType TEXT NOT NULL, -- customer, lot, etc.
+    payload TEXT NOT NULL, -- JSON
+    createdAt INTEGER AS Long NOT NULL
+);
+
+-- Queries
+getAllCustomers:
+SELECT * FROM customer;
+
+getCustomerById:
+SELECT * FROM customer WHERE id = ?;
+
+insertCustomer:
+INSERT OR REPLACE INTO customer(name, contactInfo, yardageRate, notes)
+VALUES (?, ?, ?, ?);
+
+getAllLots:
+SELECT * FROM lot;
+
+getLotById:
+SELECT * FROM lot WHERE id = ?;
+
+getLotsForCustomer:
+SELECT * FROM lot WHERE customerId = ?;
+
+insertLot:
+INSERT OR REPLACE INTO lot(customerId, lotNumber, penId, arrivalDate, headCount, estimatedStartWeightLbs, notes)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+deleteLot:
+DELETE FROM lot WHERE id = ?;
+
+getActiveIngredients:
+SELECT * FROM ingredient WHERE active = 1;
+
+insertIngredient:
+INSERT OR REPLACE INTO ingredient(name, costPerCwt, negMcalPerCwt, crudeProteinPct, ndfPct, dmPct, fatPct, calciumPct, phosphorusPct, active)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+getAllRations:
+SELECT * FROM ration;
+
+getRationById:
+SELECT * FROM ration WHERE id = ?;
+
+insertRation:
+INSERT OR REPLACE INTO ration(name, targetNEG, targetMinCP, ingredients, mixOrder)
+VALUES (?, ?, ?, ?, ?);
+
+getAllPens:
+SELECT * FROM pen;
+
+getPenById:
+SELECT * FROM pen WHERE id = ?;
+
+insertPen:
+INSERT OR REPLACE INTO pen(penNumber, currentRationId)
+VALUES (?, ?);
+
+getFeedPlansForDate:
+SELECT * FROM daily_feed_plan WHERE feedDate = ?;
+
+insertFeedPlan:
+INSERT OR REPLACE INTO daily_feed_plan(feedDate, penId, rationId, plannedAsFedLbs)
+VALUES (?, ?, ?, ?);
+
+getLoadMixesForDate:
+SELECT * FROM load_mix WHERE assignedFeedDate = ?;
+
+insertLoadMix:
+INSERT OR REPLACE INTO load_mix(mixDate, assignedFeedDate, rationId, penIds, totalTargetLbs, totalActualLbs, remainingLbs, status)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+lastInsertId:
+SELECT last_insert_rowid();
+
+updateLoadMix:
+UPDATE load_mix SET mixDate = ?, assignedFeedDate = ?, rationId = ?, penIds = ?, totalTargetLbs = ?, totalActualLbs = ?, remainingLbs = ?, status = ? WHERE id = ?;
+
+getIngredientsForLoadMix:
+SELECT * FROM load_mix_ingredient WHERE loadMixId = ?;
+
+insertLoadMixIngredient:
+INSERT OR REPLACE INTO load_mix_ingredient(loadMixId, ingredientId, targetLbs, actualLbs)
+VALUES (?, ?, ?, ?);
+
+getAllVetSupplies:
+SELECT * FROM vet_supply WHERE active = 1;
+
+insertVetSupply:
+INSERT OR REPLACE INTO vet_supply(name, unit, costPerUnit, currentInventory, active)
+VALUES (?, ?, ?, ?, ?);
+
+reduceVetSupplyInventory:
+UPDATE vet_supply SET currentInventory = currentInventory - ? WHERE id = ?;
+
+getAllTreatments:
+SELECT * FROM treatment ORDER BY date DESC;
+
+insertTreatment:
+INSERT OR REPLACE INTO treatment(date, lotId, supplyId, dosePerHead, totalUnits, notes)
+VALUES (?, ?, ?, ?, ?, ?);
+
+getFeedingHistoryForPen:
+SELECT * FROM pen_feeding_record WHERE penId = ? ORDER BY feedDate DESC;
+
+insertFeedingRecord:
+INSERT OR REPLACE INTO pen_feeding_record(feedDate, penId, loadMixId, lbsFed, rationId)
+VALUES (?, ?, ?, ?, ?);
+
+-- Sync Queue
+getSyncQueue:
+SELECT * FROM sync_queue ORDER BY createdAt ASC;
+
+insertSyncItem:
+INSERT INTO sync_queue(operation, entityType, payload, createdAt)
+VALUES (?, ?, ?, ?);
+
+deleteSyncItem:
+DELETE FROM sync_queue WHERE id = ?;
